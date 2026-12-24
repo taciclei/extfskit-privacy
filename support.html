@@ -18,6 +18,8 @@
   table { border-collapse: collapse; margin: .5rem 0; }
   td, th { border: 1px solid #8884; padding: .3rem .6rem; text-align: left; }
   nav { font-size: .95rem; }
+  .avis { border: 2px solid #c60; border-radius: 6px; padding: 0 1rem; margin: 1.5rem 0; }
+  .avis h2 { margin-top: 1rem; }
 </style>
 </head>
 <body>
@@ -25,7 +27,13 @@
 
 <h1>TuxKit — Support</h1>
 <p><em>TuxKit was called TuxBridge Disks until version 1.0.2: same app, same settings, new name. If an older copy named TuxBridge is still in Applications, move it to the Trash: two copies of the same extensions confuse macOS.</em></p>
-<p class="date">Last updated: 22 October 2026</p>
+<p class="date">Last updated: 24 December 2026 (TuxKit 1.3)</p>
+
+<div class="avis" id="btrfs-notice">
+<h2>Notice: btrfs writing in TuxKit 1.3</h2>
+<p><strong>btrfs writing: do not unplug during a change (TuxKit 1.3).</strong> If you have never turned on “Write to btrfs volumes”, nothing here concerns you. If you have: when an app changes a file already on the disk without changing its size (a database, a disk image, a song's information), TuxKit may rewrite it in the same place. If the disk is unplugged or power is lost at that moment, the changed part of that file can become unreadable, including its previous content. In our tests checked with Linux, a simulated power cut between two writes made only that file unreadable. But some btrfs disks keep only one copy of their internal information; this is decided when the disk is formatted and cannot be seen from the Mac. This is notably the case for SSDs formatted with older versions of the Linux tools (btrfs-progs before version 5.15). On such a disk, in our tests, a simulated power cut in the middle of a write was enough for Linux to refuse to open the whole disk. If you do not know how your disk was formatted, safest is to turn the option off. Otherwise: always eject the disk in the Finder and wait until it disappears before unplugging; keep a copy of files you change directly on the disk, or copy them to the Mac to change them. This defect is in 1.3. The fix comes with version 1.3.2.</p>
+<p>TuxKit 1.3 — btrfs writing (optional, off by default). If you have never turned on “Write to btrfs volumes”, nothing here concerns you. If you have: until 1.3.2, do not delete on Linux large files or folders copied by TuxKit — Linux may then report the disk as full; and a copy may be refused midway. These two defects do not touch the files on the disk that you are not replacing. A refused copy can leave an incomplete copy on the disk; if it was replacing a file of the same name, that file's previous content can be lost too. Keep the original and do not rely on that copy. Safest: turn the option off, then eject and reconnect the disk. Disk already reported full by Linux: do not reformat it; 1.3.2 should restore it at the first copy made with the option on.</p>
+</div>
 
 <h2>Contact</h2>
 <p>Write to <a href="mailto:taciclei@gmail.com">taciclei@gmail.com</a>.
@@ -57,8 +65,11 @@ when you are done.</p>
   <tr><th>Format</th><th>Access</th></tr>
   <tr><td>ext4, ext3</td><td>read and write, when every feature of the volume is supported by the write engine; read-only otherwise</td></tr>
   <tr><td>ext2</td><td>read-only (no journal)</td></tr>
-  <tr><td>btrfs</td><td>read-only</td></tr>
+  <tr><td>btrfs</td><td>read-only by default; writing optional, in TuxKit Settings (“Write to btrfs volumes”, then eject and reconnect the disk). On a simple volume (a single disk, formatted by btrfs-progs before version 6.19), TuxKit sets aside new space as needed; on other volumes, it writes only into the space Linux has already set aside. A file over 128 MiB (about 134 MB) is refused. Disks formatted by newer tools (“block-group-tree” option) can be read, but not written to from the Mac. See the <a href="#btrfs-notice">notice above</a> first.</td></tr>
   <tr><td>LVM</td><td>simple (linear) logical volumes on a single physical volume, holding ext2, ext3, ext4 or btrfs: same access as that format, but read-only when the volume group holds an LVM snapshot, or when the logical volume or its volume group is not marked writable. When a physical volume holds several logical volumes, TuxKit mounts only one: the first visible one, in name order, that holds ext2, ext3 or ext4 (or, if none does, the first that holds btrfs). Logical volumes spread over several physical volumes, RAID, thin, cache and snapshot volumes are not mounted.</td></tr>
+  <tr><td>Linux RAID mirror (mdadm)</td><td>read-only, never written, for a mirror disk with 0.90 or 1.0 metadata, so the other disk of the mirror stays in sync; a mirror disk with the default 1.2 metadata is not opened</td></tr>
+  <tr><td>Disk images (.img)</td><td>the image of a Linux volume opens with a double-click or File &gt; Open Disk Image (.img)…, with the access of its format; “Copy to Disk Image (.img)…” saves the whole partition of a mounted volume to a file you choose, checked with SHA-256</td></tr>
+  <tr><td>Notifications</td><td>only when a volume is mounted read-only, or refused, with the reason; can be turned off in TuxKit Settings</td></tr>
 </table>
 <p>Requires macOS 15.6 or later.</p>
 
@@ -68,7 +79,7 @@ when you are done.</p>
 <ul>
   <li>Check that the extension is turned on (Getting started, step 2).</li>
   <li>The disk may use a format TuxKit does not open: encrypted volumes
-  (LUKS, ext4 encryption), XFS, ZFS, LVM beyond simple logical volumes (see
+  (LUKS, ext4 encryption), XFS, F2FS, ZFS, LVM beyond simple logical volumes (see
   What works)… The TuxKit window lists every partition and says which ones
   TuxKit serves.</li>
   <li>If the disk was unplugged from Linux without being unmounted, its journal
@@ -82,9 +93,15 @@ when you are done.</p>
 could damage it: an ext2 volume (no journal), a volume Linux marked as having
 errors, a volume using a feature the write engine does not handle, or an LVM
 logical volume whose volume group holds a snapshot, or that is not marked
-writable. btrfs is always read-only in this version. Your files stay readable and can be copied to
+writable, or a disk from a Linux RAID mirror (mdadm). btrfs is read-only by default; writing is optional, in TuxKit Settings. Your files stay readable and can be copied to
 your Mac. To clear an error mark, run <code>e2fsck</code> on the volume under
 Linux.</p>
+
+<h3>How do I turn on btrfs writing?</h3>
+<p>First read the <a href="#btrfs-notice">notice at the top of this page</a>. Choose TuxKit &gt; Settings…, turn on “Write to btrfs volumes”, then eject
+the btrfs disk and reconnect it: the setting applies at the next mount. Always
+eject a btrfs disk before unplugging it. Turn the setting off and reconnect the
+disk to go back to read-only.</p>
 
 <h3>Can TuxKit format, repair or partition a disk?</h3>
 <p>No. It does not format, repair or partition disks. Use Linux tools
@@ -106,8 +123,14 @@ or delete the app: what it installed is removed with it.</p>
 
 <div id="fr" lang="fr">
 <h1>TuxKit — Assistance</h1>
-<p><em>TuxKit s’appelait TuxBridge jusqu’à la version 1.0.2 : même app, mêmes réglages, nouveau nom. S’il reste dans Applications une ancienne copie nommée TuxBridge, placez-la à la Corbeille : deux copies des mêmes extensions embrouillent macOS.</em></p>
-<p class="date">Dernière mise à jour : 22 octobre 2026</p>
+<p><em>TuxKit s’appelait TuxBridge jusqu’à la version 1.0.2 : même app, mêmes réglages, nouveau nom. S’il reste dans Applications une ancienne copie nommée TuxBridge, placez-la à la Corbeille : deux copies des mêmes extensions embrouillent macOS.</em></p>
+<p class="date">Dernière mise à jour : 24 décembre 2026 (TuxKit 1.3)</p>
+
+<div class="avis" id="avis-btrfs">
+<h2>Avis : l’écriture btrfs dans TuxKit 1.3</h2>
+<p><strong>Écriture btrfs : ne débranchez pas pendant une modification (TuxKit 1.3).</strong> Si vous n'avez jamais coché « Écrire sur les volumes btrfs », rien ne vous concerne. Si vous l'avez cochée : quand une application modifie un fichier déjà présent sur le disque sans changer sa taille (base de données, image disque, informations d'un morceau de musique), TuxKit peut le réécrire au même endroit. Si le disque est débranché ou si le courant coupe à ce moment-là, la partie modifiée de ce fichier peut devenir illisible, ancien contenu compris. Dans nos essais vérifiés avec Linux, une coupure simulée entre deux écritures n'a rendu illisible que ce fichier. Mais certains disques btrfs ne gardent qu'une seule copie de leurs informations internes ; cela se décide au formatage et ne se voit pas depuis le Mac. C'est notamment le cas de disques SSD formatés avec d'anciennes versions des outils Linux (btrfs-progs antérieurs à la version 5.15). Sur un tel disque, dans nos essais, une coupure simulée au milieu d'une écriture a suffi pour que Linux refuse d'ouvrir le disque entier. Si vous ne savez pas comment votre disque a été formaté, le plus sûr est de décocher l'option. Sinon : éjectez toujours le disque dans le Finder et attendez qu'il disparaisse avant de le débrancher ; gardez une copie des fichiers que vous modifiez directement sur le disque, ou copiez-les sur le Mac pour les modifier. Ce défaut existe dans la 1.3. Le correctif arrive avec la version 1.3.2.</p>
+<p>TuxKit 1.3 — écriture btrfs (option décochée par défaut). Si vous n'avez jamais coché « Écrire sur les volumes btrfs », rien ne vous concerne. Si vous l'avez cochée : jusqu'à la 1.3.2, ne supprimez pas sous Linux de gros fichiers ou dossiers copiés par TuxKit — Linux peut ensuite déclarer le disque plein ; et une copie peut être refusée en cours de route. Ces deux défauts ne touchent pas aux fichiers du disque que vous ne remplacez pas. Une copie refusée peut laisser sur le disque une copie incomplète ; si elle remplaçait un fichier du même nom, l'ancien contenu de ce fichier peut être perdu aussi. Gardez l'original et ne comptez pas sur cette copie. Le plus sûr : décochez l'option, éjectez puis rebranchez le disque. Disque déjà déclaré plein par Linux : ne le reformatez pas ; la 1.3.2 devrait le rétablir à la première copie faite avec l'option cochée.</p>
+</div>
 
 <h2>Contact</h2>
 <p>Écrivez à <a href="mailto:taciclei@gmail.com">taciclei@gmail.com</a>.
@@ -119,15 +142,15 @@ ou en anglais.</p>
 <ol>
   <li>Installez TuxKit et ouvrez-le une fois.</li>
   <li>Ouvrez <strong>Réglages Système &gt; Général &gt; Ouverture et
-  extensions</strong>. Sous Extensions, choisissez <strong>« Par
-  catégorie »</strong>, puis cliquez sur <strong>(i)</strong> à côté de
-  <strong>« Extensions du système de fichiers »</strong>. Activez
-  <strong>« TuxKit — ext4, btrfs »</strong>.</li>
+  extensions</strong>. Sous Extensions, choisissez <strong>« Par
+  catégorie »</strong>, puis cliquez sur <strong>(i)</strong> à côté de
+  <strong>« Extensions du système de fichiers »</strong>. Activez
+  <strong>« TuxKit — ext4, btrfs »</strong>.</li>
   <li>Branchez votre disque Linux, ou double-cliquez sur l’image disque d’un
   volume Linux. macOS monte le volume de lui-même, et il apparaît dans le
   Finder.</li>
 </ol>
-<p>macOS installe les extensions de système de fichiers tierces désactivées :
+<p>macOS installe les extensions de système de fichiers tierces désactivées :
 rien ne se monte tant que l’étape 2 n’est pas faite. Elle ne se fait qu’une
 fois.</p>
 
@@ -135,16 +158,19 @@ fois.</p>
 <p>Téléchargez l’<a href="https://github.com/taciclei/extfskit-privacy/releases/download/review-disk-1/extFSKit-Demo-ext4.zip">image disque de démonstration</a> (un petit
 volume ext4, compressé), décompressez-la et double-cliquez sur l’image. Une fois
 les extensions activées, le volume <strong>EXTFSKIT-DEMO</strong> apparaît dans
-le Finder, en lecture et écriture : créez un dossier, copiez-y un fichier,
+le Finder, en lecture et écriture : créez un dossier, copiez-y un fichier,
 renommez-le. Éjectez-le dans le Finder quand vous avez fini.</p>
 
 <h2>Ce qui fonctionne</h2>
 <table>
   <tr><th>Format</th><th>Accès</th></tr>
-  <tr><td>ext4, ext3</td><td>lecture et écriture, si le moteur d’écriture gère toutes les fonctions du volume ; lecture seule sinon</td></tr>
+  <tr><td>ext4, ext3</td><td>lecture et écriture, si le moteur d’écriture gère toutes les fonctions du volume ; lecture seule sinon</td></tr>
   <tr><td>ext2</td><td>lecture seule (pas de journal)</td></tr>
-  <tr><td>btrfs</td><td>lecture seule</td></tr>
-  <tr><td>LVM</td><td>volumes logiques simples (linéaires) sur un seul volume physique, contenant de l’ext2, ext3, ext4 ou btrfs : même accès que ce format, mais lecture seule si le groupe de volumes contient un instantané LVM, ou si le volume logique ou son groupe de volumes n’est pas marqué en écriture. Quand un volume physique porte plusieurs volumes logiques, TuxKit n’en monte qu’un : le premier visible, dans l’ordre des noms, qui contient de l’ext2, ext3 ou ext4 (ou, s’il n’y en a aucun, le premier qui contient du btrfs). Les volumes logiques répartis sur plusieurs volumes physiques, RAID, thin, cache et les instantanés ne sont pas montés.</td></tr>
+  <tr><td>btrfs</td><td>lecture seule par défaut ; écriture en option, dans les Réglages de TuxKit (« Écrire sur les volumes btrfs », puis éjectez et rebranchez le disque). Sur un volume simple (un seul disque, formaté par btrfs-progs avant la version 6.19), TuxKit réserve de la place neuve au besoin ; sur les autres volumes, il n’écrit que dans la place que Linux a déjà réservée. Un fichier de plus de 128 Mio (environ 134 Mo) est refusé. Les disques formatés par des outils plus récents (option « block-group-tree ») se lisent, mais ne s’écrivent pas depuis le Mac. Lisez d’abord l’<a href="#avis-btrfs">avis ci-dessus</a>.</td></tr>
+  <tr><td>LVM</td><td>volumes logiques simples (linéaires) sur un seul volume physique, contenant de l’ext2, ext3, ext4 ou btrfs : même accès que ce format, mais lecture seule si le groupe de volumes contient un instantané LVM, ou si le volume logique ou son groupe de volumes n’est pas marqué en écriture. Quand un volume physique porte plusieurs volumes logiques, TuxKit n’en monte qu’un : le premier visible, dans l’ordre des noms, qui contient de l’ext2, ext3 ou ext4 (ou, s’il n’y en a aucun, le premier qui contient du btrfs). Les volumes logiques répartis sur plusieurs volumes physiques, RAID, thin, cache et les instantanés ne sont pas montés.</td></tr>
+  <tr><td>Miroir RAID Linux (mdadm)</td><td>lecture seule, jamais écrit, pour un disque de miroir aux métadonnées 0.90 ou 1.0, pour ne pas désynchroniser l’autre disque du miroir ; un disque de miroir aux métadonnées 1.2, celles par défaut, ne s’ouvre pas</td></tr>
+  <tr><td>Images disque (.img)</td><td>l’image d’un volume Linux s’ouvre d’un double-clic ou par Fichier &gt; Ouvrir une image disque (.img)…, avec l’accès de son format ; « Copier en image disque (.img)… » enregistre toute la partition d’un volume monté dans un fichier de votre choix, vérifié par SHA-256</td></tr>
+  <tr><td>Notifications</td><td>seulement quand un volume est monté en lecture seule, ou refusé, avec la raison ; on peut les couper dans les Réglages de TuxKit</td></tr>
 </table>
 <p>Nécessite macOS 15.6 ou ultérieur.</p>
 
@@ -153,42 +179,49 @@ renommez-le. Éjectez-le dans le Finder quand vous avez fini.</p>
 <h3>J’ai branché mon disque et rien n’apparaît.</h3>
 <ul>
   <li>Vérifiez que l’extension est activée (Premiers pas, étape 2).</li>
-  <li>Le disque utilise peut-être un format que TuxKit n’ouvre pas : volumes
-  chiffrés (LUKS, chiffrement ext4), XFS, ZFS, LVM au-delà des volumes logiques
+  <li>Le disque utilise peut-être un format que TuxKit n’ouvre pas : volumes
+  chiffrés (LUKS, chiffrement ext4), XFS, F2FS, ZFS, LVM au-delà des volumes logiques
   simples (voir Ce qui fonctionne)… La fenêtre de TuxKit liste toutes les
   partitions et indique celles qu’il sert.</li>
   <li>Si le disque a été débranché de Linux sans être démonté, son journal
-  doit peut-être être rejoué. TuxKit le rejoue quand il le peut ; sinon, le
+  doit peut-être être rejoué. TuxKit le rejoue quand il le peut ; sinon, le
   volume n’est pas monté, comme sous Linux. Branchez le disque sous Linux,
   montez-le et démontez-le proprement, puis réessayez.</li>
 </ul>
 
-<h3>Pourquoi mon volume est-il en lecture seule ?</h3>
+<h3>Pourquoi mon volume est-il en lecture seule ?</h3>
 <p>TuxKit monte un volume en lecture seule, plutôt que d’y écrire, quand
-écrire pourrait l’abîmer : un volume ext2 (sans journal), un volume que Linux a
+écrire pourrait l’abîmer : un volume ext2 (sans journal), un volume que Linux a
 marqué en erreur, un volume qui utilise une fonction que le moteur
 d’écriture ne gère pas, ou un volume logique LVM dont le groupe contient un
-instantané, ou qui n’est pas marqué en écriture. btrfs est toujours en lecture seule dans cette version.
+instantané, ou qui n’est pas marqué en écriture, ou un disque d’un miroir RAID
+Linux (mdadm). btrfs est en lecture seule par défaut ; l’écriture est en option, dans les Réglages de TuxKit.
 Vos fichiers restent lisibles et peuvent être copiés sur votre Mac. Pour
 effacer une marque d’erreur, lancez <code>e2fsck</code> sur le volume sous
 Linux.</p>
 
-<h3>TuxKit peut-il formater, réparer ou partitionner un disque ?</h3>
+<h3>Comment activer l’écriture btrfs ?</h3>
+<p>Lisez d’abord l’<a href="#avis-btrfs">avis en tête de cette partie</a>. Choisissez TuxKit &gt; Réglages…, cochez « Écrire sur les volumes btrfs »,
+puis éjectez le disque btrfs et rebranchez-le : le réglage s’applique au
+prochain montage. Éjectez toujours un disque btrfs avant de le débrancher. Pour
+revenir à la lecture seule, décochez le réglage et rebranchez le disque.</p>
+
+<h3>TuxKit peut-il formater, réparer ou partitionner un disque ?</h3>
 <p>Non. Il ne formate, ne répare et ne partitionne pas les disques. Utilisez
 pour cela les outils de Linux (<code>mkfs.ext4</code>, <code>e2fsck</code>,
 <code>parted</code>).</p>
 
-<h3>Comment retirer le disque sans risque ?</h3>
+<h3>Comment retirer le disque sans risque ?</h3>
 <p>Éjectez le volume dans le Finder avant de le débrancher, comme pour tout
 disque. Débrancher sans éjecter peut laisser des écritures inachevées.</p>
 
-<h3>TuxKit envoie-t-il mes données quelque part ?</h3>
+<h3>TuxKit envoie-t-il mes données quelque part ?</h3>
 <p>Non. Ni l’application ni ses extensions n’ont accès au réseau. Voir la
 <a href="index.html">politique de confidentialité</a>.</p>
 
-<h3>Comment arrêter d’utiliser TuxKit ?</h3>
+<h3>Comment arrêter d’utiliser TuxKit ?</h3>
 <p>Désactivez l’extension dans Réglages Système (Premiers pas,
-étape 2), ou supprimez l’application : ce qu’elle a installé part avec elle.</p>
+étape 2), ou supprimez l’application : ce qu’elle a installé part avec elle.</p>
 </div>
 </body>
 </html>
