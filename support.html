@@ -27,7 +27,14 @@
 
 <h1>TuxKit — Support</h1>
 <p><em>TuxKit was called TuxBridge Disks until version 1.0.2: same app, same settings, new name. If an older copy named TuxBridge is still in Applications, move it to the Trash: two copies of the same extensions confuse macOS.</em></p>
-<p class="date">Last updated: 24 December 2026 (TuxKit 1.3)</p>
+<p class="date">Last updated: 26 December 2026 (TuxKit 1.3)</p>
+
+<div class="avis" id="ext-notice">
+<h2>Notice: ext3 and ext4 disks, up to TuxKit 1.3.2</h2>
+<p><strong>ext3 disks:</strong> up to and including version 1.3.2, do not connect an ext3 disk while TuxKit is turned on. Even if you only read, macOS may write to it by itself. A file or folder created from the Mac can make a full Linux disk check report an error, and the space of a deleted file is not given back. In rare cases, shortening an old file can damage another file. An ext4 volume converted from ext3 is affected, for its old files. Version 1.3.3, coming soon, will open ext3 disks read-only.</p>
+<p><strong>If you have already connected an ext3 disk to the Mac:</strong> In almost all cases, your files can still be read. From Linux, without connecting the disk to the Mac again, check the ones that matter and copy them somewhere else first. To put the disk back in order, you need a Linux computer. With the disk unmounted, run <code>e2fsck -f -y</code> on the partition. Keep the <code>-y</code>: if you answer the questions yourself, you can erase the files created from the Mac. The ordinary check, without <code>-f</code>, does not see this problem. With <code>-f -y</code>, the check gives back the lost space. If it finds files created from the Mac, it turns on the “extent” feature: the disk becomes an ext4 disk. If a setting on your Linux system declares it as “ext3” (<code>/etc/fstab</code>), change it to “ext4”. A very old system that only knows ext3 will no longer be able to open it. TuxKit cannot do this repair itself.</p>
+<p><strong>ext4 disks:</strong> up to and including version 1.3.2, always eject an ext4 disk on Linux before connecting it to the Mac. If it was removed from Linux without ejecting, TuxKit may leave it in a state that Linux then flags with errors. In our tests, the files stayed readable; with the “errors=remount-ro” setting, Linux refused the first mount and accepted the next one. Version 1.3.3, coming soon, may open such a disk read-only, with the reason shown.</p>
+</div>
 
 <div class="avis" id="btrfs-notice">
 <h2>Notice: btrfs writing in TuxKit 1.3</h2>
@@ -66,9 +73,9 @@ when you are done.</p>
 <h2>What works</h2>
 <table>
   <tr><th>Format</th><th>Access</th></tr>
-  <tr><td>ext4, ext3</td><td>read and write, when every feature of the volume is supported by the write engine; read-only otherwise</td></tr>
+  <tr><td>ext4, ext3</td><td>read and write, when every feature of the volume is supported by the write engine; read-only otherwise. First read the <a href="#ext-notice">notice at the top of this page</a></td></tr>
   <tr><td>ext2</td><td>read-only (no journal)</td></tr>
-  <tr><td>btrfs</td><td>read-only by default; writing optional, in TuxKit Settings (“Write to btrfs volumes”, then eject and reconnect the disk). On a simple volume (a single disk, formatted by btrfs-progs before version 6.19), TuxKit sets aside new space as needed; on other volumes, it writes only into the space Linux has already set aside. A file over 128 MiB (about 134 MB) is refused. Disks formatted by newer tools (“block-group-tree” option) can be read, but not written to from the Mac. See the <a href="#btrfs-notice">notice above</a> first.</td></tr>
+  <tr><td>btrfs</td><td>read-only by default; writing optional, in TuxKit Settings (“Write to btrfs volumes”, then eject and reconnect the disk). On a simple volume (a single disk, formatted by btrfs-progs before version 6.19), TuxKit sets aside new space as needed; on other volumes, it writes only into the space Linux has already set aside. A file over 128 MiB (about 134 MB) is refused. Disks formatted by newer tools (“block-group-tree” option) can be read, but not written to from the Mac. See the <a href="#btrfs-notice">btrfs notice above</a> first.</td></tr>
   <tr><td>LVM</td><td>simple (linear) logical volumes on a single physical volume, holding ext2, ext3, ext4 or btrfs: same access as that format, but read-only when the volume group holds an LVM snapshot, or when the logical volume or its volume group is not marked writable. When a physical volume holds several logical volumes, TuxKit mounts only one: the first visible one, in name order, that holds ext2, ext3 or ext4 (or, if none does, the first that holds btrfs). Logical volumes spread over several physical volumes, RAID, thin, cache and snapshot volumes are not mounted.</td></tr>
   <tr><td>Linux RAID mirror (mdadm)</td><td>read-only, never written, for a mirror disk with 0.90 or 1.0 metadata, so the other disk of the mirror stays in sync; a mirror disk with the default 1.2 metadata is not opened</td></tr>
   <tr><td>Disk images (.img)</td><td>the image of a Linux volume opens with a double-click or File &gt; Open Disk Image (.img)…, with the access of its format; “Copy to Disk Image (.img)…” saves the whole partition of a mounted volume to a file you choose, checked with SHA-256</td></tr>
@@ -101,7 +108,7 @@ your Mac. To clear an error mark, run <code>e2fsck</code> on the volume under
 Linux.</p>
 
 <h3>How do I turn on btrfs writing?</h3>
-<p>First read the <a href="#btrfs-notice">notice at the top of this page</a>. Choose TuxKit &gt; Settings…, turn on “Write to btrfs volumes”, then eject
+<p>First read the <a href="#btrfs-notice">btrfs notice at the top of this page</a>. Choose TuxKit &gt; Settings…, turn on “Write to btrfs volumes”, then eject
 the btrfs disk and reconnect it: the setting applies at the next mount. Always
 eject a btrfs disk before unplugging it. Turn the setting off and reconnect the
 disk to go back to read-only.</p>
@@ -127,7 +134,14 @@ or delete the app: what it installed is removed with it.</p>
 <div id="fr" lang="fr">
 <h1>TuxKit — Assistance</h1>
 <p><em>TuxKit s’appelait TuxBridge jusqu’à la version 1.0.2 : même app, mêmes réglages, nouveau nom. S’il reste dans Applications une ancienne copie nommée TuxBridge, placez-la à la Corbeille : deux copies des mêmes extensions embrouillent macOS.</em></p>
-<p class="date">Dernière mise à jour : 24 décembre 2026 (TuxKit 1.3)</p>
+<p class="date">Dernière mise à jour : 26 décembre 2026 (TuxKit 1.3)</p>
+
+<div class="avis" id="avis-ext">
+<h2>Avis : disques ext3 et ext4, jusqu’à TuxKit 1.3.2</h2>
+<p><strong>Disques ext3 :</strong> jusqu’à la version 1.3.2 comprise, ne branchez pas de disque ext3 quand TuxKit est activé. Même si vous ne faites que lire, macOS peut y écrire de lui-même. Un fichier ou un dossier créé depuis le Mac peut faire signaler une erreur par le contrôle complet du disque sous Linux, et la place d’un fichier supprimé n’est pas rendue. Dans de rares cas, raccourcir un ancien fichier peut abîmer un autre fichier. Un ext4 converti depuis ext3 est touché pour ses anciens fichiers. La version 1.3.3, à venir, ouvrira les disques ext3 en lecture seule.</p>
+<p><strong>Si vous avez déjà branché un disque ext3 au Mac :</strong> Dans presque tous les cas, vos fichiers restent lisibles. Depuis Linux, sans rebrancher le disque au Mac, vérifiez ceux qui comptent et copiez-les d’abord ailleurs. Pour remettre le disque en ordre, il faut un ordinateur sous Linux. Disque démonté, lancez <code>e2fsck -f -y</code> sur la partition. Gardez bien le <code>-y</code> : en répondant vous-même aux questions, vous pouvez effacer les fichiers créés depuis le Mac. Le contrôle ordinaire, sans <code>-f</code>, ne voit pas ce défaut. Avec <code>-f -y</code>, le contrôle rend la place perdue. S’il trouve des fichiers créés depuis le Mac, il active la fonction « extent » : le disque devient un ext4. Si un réglage de votre Linux le déclare « ext3 » (<code>/etc/fstab</code>), remplacez par « ext4 ». Un très vieux système qui ne connaît qu’ext3 ne pourra plus l’ouvrir. TuxKit ne sait pas faire cette réparation lui-même.</p>
+<p><strong>Disques ext4 :</strong> jusqu’à la version 1.3.2 comprise, éjectez toujours un disque ext4 sous Linux avant de le brancher au Mac. S’il a été retiré de Linux sans éjection, TuxKit peut le laisser dans un état que Linux signale ensuite en erreur. Dans nos essais, les fichiers restaient lisibles ; avec le réglage « errors=remount-ro », Linux refusait le premier montage et acceptait le suivant. La version 1.3.3, à venir, pourra ouvrir un tel disque en lecture seule, avec la raison affichée.</p>
+</div>
 
 <div class="avis" id="avis-btrfs">
 <h2>Avis : l’écriture btrfs dans TuxKit 1.3</h2>
@@ -171,9 +185,9 @@ renommez-le. Éjectez-le dans le Finder quand vous avez fini.</p>
 <h2>Ce qui fonctionne</h2>
 <table>
   <tr><th>Format</th><th>Accès</th></tr>
-  <tr><td>ext4, ext3</td><td>lecture et écriture, si le moteur d’écriture gère toutes les fonctions du volume ; lecture seule sinon</td></tr>
+  <tr><td>ext4, ext3</td><td>lecture et écriture, si le moteur d’écriture gère toutes les fonctions du volume ; lecture seule sinon. Lisez d’abord l’<a href="#avis-ext">avis en tête de cette partie</a></td></tr>
   <tr><td>ext2</td><td>lecture seule (pas de journal)</td></tr>
-  <tr><td>btrfs</td><td>lecture seule par défaut ; écriture en option, dans les Réglages de TuxKit (« Écrire sur les volumes btrfs », puis éjectez et rebranchez le disque). Sur un volume simple (un seul disque, formaté par btrfs-progs avant la version 6.19), TuxKit réserve de la place neuve au besoin ; sur les autres volumes, il n’écrit que dans la place que Linux a déjà réservée. Un fichier de plus de 128 Mio (environ 134 Mo) est refusé. Les disques formatés par des outils plus récents (option « block-group-tree ») se lisent, mais ne s’écrivent pas depuis le Mac. Lisez d’abord l’<a href="#avis-btrfs">avis ci-dessus</a>.</td></tr>
+  <tr><td>btrfs</td><td>lecture seule par défaut ; écriture en option, dans les Réglages de TuxKit (« Écrire sur les volumes btrfs », puis éjectez et rebranchez le disque). Sur un volume simple (un seul disque, formaté par btrfs-progs avant la version 6.19), TuxKit réserve de la place neuve au besoin ; sur les autres volumes, il n’écrit que dans la place que Linux a déjà réservée. Un fichier de plus de 128 Mio (environ 134 Mo) est refusé. Les disques formatés par des outils plus récents (option « block-group-tree ») se lisent, mais ne s’écrivent pas depuis le Mac. Lisez d’abord l’<a href="#avis-btrfs">avis btrfs ci-dessus</a>.</td></tr>
   <tr><td>LVM</td><td>volumes logiques simples (linéaires) sur un seul volume physique, contenant de l’ext2, ext3, ext4 ou btrfs : même accès que ce format, mais lecture seule si le groupe de volumes contient un instantané LVM, ou si le volume logique ou son groupe de volumes n’est pas marqué en écriture. Quand un volume physique porte plusieurs volumes logiques, TuxKit n’en monte qu’un : le premier visible, dans l’ordre des noms, qui contient de l’ext2, ext3 ou ext4 (ou, s’il n’y en a aucun, le premier qui contient du btrfs). Les volumes logiques répartis sur plusieurs volumes physiques, RAID, thin, cache et les instantanés ne sont pas montés.</td></tr>
   <tr><td>Miroir RAID Linux (mdadm)</td><td>lecture seule, jamais écrit, pour un disque de miroir aux métadonnées 0.90 ou 1.0, pour ne pas désynchroniser l’autre disque du miroir ; un disque de miroir aux métadonnées 1.2, celles par défaut, ne s’ouvre pas</td></tr>
   <tr><td>Images disque (.img)</td><td>l’image d’un volume Linux s’ouvre d’un double-clic ou par Fichier &gt; Ouvrir une image disque (.img)…, avec l’accès de son format ; « Copier en image disque (.img)… » enregistre toute la partition d’un volume monté dans un fichier de votre choix, vérifié par SHA-256</td></tr>
@@ -208,7 +222,7 @@ effacer une marque d’erreur, lancez <code>e2fsck</code> sur le volume sous
 Linux.</p>
 
 <h3>Comment activer l’écriture btrfs ?</h3>
-<p>Lisez d’abord l’<a href="#avis-btrfs">avis en tête de cette partie</a>. Choisissez TuxKit &gt; Réglages…, cochez « Écrire sur les volumes btrfs »,
+<p>Lisez d’abord l’<a href="#avis-btrfs">avis btrfs en tête de cette partie</a>. Choisissez TuxKit &gt; Réglages…, cochez « Écrire sur les volumes btrfs »,
 puis éjectez le disque btrfs et rebranchez-le : le réglage s’applique au
 prochain montage. Éjectez toujours un disque btrfs avant de le débrancher. Pour
 revenir à la lecture seule, décochez le réglage et rebranchez le disque.</p>
