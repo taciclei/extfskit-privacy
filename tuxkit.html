@@ -52,7 +52,9 @@ collected.</p>
   <li><strong>Your data comes first</strong>: a volume is mounted read-only,
   instead of being written, when it has no journal (ext2), when Linux marked it
   as having errors, or when it uses a feature the write engine does not handle.
-  A journal left to replay is replayed first when possible.
+  Up to and including
+  version 1.3.3, an ext3 or ext4 volume with a journal left to replay does not
+  mount: mount it on Linux, then eject it there.
   <a href="guide-lecture-seule.html">Why a volume is read-only</a>.</li>
   <li><strong>btrfs, read-only</strong>, subvolumes and snapshots included.</li>
   <li><strong>LVM</strong>: simple (linear) logical volumes held by a single
@@ -171,8 +173,9 @@ noyau, sans mot de passe administrateur, aucune donnée collectée.</p>
   disque.</li>
   <li><strong>Vos données d’abord</strong> : un volume est monté en lecture
   seule, plutôt qu’écrit, s’il n’a pas de journal (ext2), si Linux l’a marqué en
-  erreur, ou s’il utilise une fonction que le moteur d’écriture ne gère pas. Un
-  journal laissé à rejouer est d’abord rejoué quand c’est possible.
+  erreur, ou s’il utilise une fonction que le moteur d’écriture ne gère pas. Jusqu’à la version 1.3.3
+  comprise, un ext3 ou ext4 au journal à rejouer ne se monte pas : montez-le puis
+  éjectez-le sous Linux.
   <a href="guide-lecture-seule.html">Pourquoi un volume est en lecture seule</a>.</li>
   <li><strong>btrfs en lecture seule</strong>, sous-volumes et instantanés compris.</li>
   <li><strong>LVM</strong> : volumes logiques simples (linéaires), tenus par un

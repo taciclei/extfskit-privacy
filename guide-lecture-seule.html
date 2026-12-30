@@ -44,7 +44,7 @@ below — word for word.</p>
   <tr><td>“This volume uses a journal layout that TuxKit cannot write yet.”</td>
       <td>Reading works; writing waits for a later version.</td></tr>
   <tr><td>“The journal holds operations to replay: unmount the volume cleanly under Linux, or run e2fsck.”</td>
-      <td>The disk was removed from Linux without being unmounted. TuxKit replays such a journal itself when it can; here it could not. Mount and unmount it once under Linux, or run <code>e2fsck</code>.</td></tr>
+      <td>The disk was removed from Linux without being unmounted. Up to and including version 1.3.3, TuxKit cannot finish this replay. Mount and unmount it once under Linux, or run <code>e2fsck</code>.</td></tr>
   <tr><td>“The journal still points to pending transactions: unmount the volume cleanly under Linux.”</td>
       <td>Same cause: unmount it cleanly under Linux.</td></tr>
   <tr><td>“The volume's journal is missing or unreadable.”</td>
@@ -111,7 +111,7 @@ volume en lecture seule, la raison ci-dessous — mot pour mot.</p>
   <tr><td>« Ce volume utilise une forme de journal que l'écriture de TuxKit ne gère pas encore. »</td>
       <td>La lecture fonctionne ; l’écriture attend une prochaine version.</td></tr>
   <tr><td>« Le journal contient des opérations à rejouer : démontez proprement le volume sous Linux, ou lancez e2fsck. »</td>
-      <td>Le disque a été retiré de Linux sans être démonté. TuxKit rejoue lui-même un tel journal quand il le peut ; ici, il n’a pas pu. Montez-le et démontez-le une fois sous Linux, ou lancez <code>e2fsck</code>.</td></tr>
+      <td>Le disque a été retiré de Linux sans être démonté. Jusqu’à la version 1.3.3 comprise, TuxKit ne sait pas terminer cette reprise. Montez-le et démontez-le une fois sous Linux, ou lancez <code>e2fsck</code>.</td></tr>
   <tr><td>« Le journal pointe encore vers des transactions en attente : démontez proprement le volume sous Linux. »</td>
       <td>Même cause : démontez-le proprement sous Linux.</td></tr>
   <tr><td>« Le journal du volume est absent ou illisible. »</td>
