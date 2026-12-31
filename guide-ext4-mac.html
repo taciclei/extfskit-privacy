@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open an ext4 drive on macOS 15.6+ — TuxKit ext4 guide / Ouvrir un disque ext4 sous macOS 15.6+</title>
-<meta name="description" content="How to open, read and write an ext4 or ext3 drive formatted on Linux, in the Finder, on macOS 15.6 or later, with the free TuxKit app.">
+<meta name="description" content="How to open, read and write an ext4 drive formatted on Linux, in the Finder, on macOS 15.6 or later, with the free TuxKit app. ext3 and ext2 drives open read-only.">
 <style>
   :root { color-scheme: light dark; }
   body { max-width: 42rem; margin: 3rem auto; padding: 0 1.25rem;
@@ -26,12 +26,12 @@
 <nav><a href="tuxkit.html">TuxKit</a> · <a href="#fr">Français plus bas</a> · <a href="support.html">Support</a></nav>
 
 <h1>Open an ext4 drive on macOS 15.6+</h1>
-<p class="date">Last updated: 22 October 2026</p>
+<p class="date">Last updated: 1 January 2027 (TuxKit 1.3.3)</p>
 
 <p>macOS does not open ext4, the usual format of Linux disks, by itself. On
 macOS 15.6 or later, an app from the Mac App Store can bring file system modules
 that macOS then uses to mount disks, as it does its own. <a href="tuxkit.html">TuxKit</a> is such an app, free:
-it mounts ext3 and ext4 read and write, ext2 and btrfs read-only.</p>
+it mounts ext4 read and write, ext3 and ext2 read-only, btrfs read-only by default with optional writing.</p>
 
 <h2>1. Install TuxKit</h2>
 <p>Get <a href="https://apps.apple.com/app/id6749868134">TuxKit on the Mac App Store</a>
@@ -51,6 +51,7 @@ until they are turned on.</p>
 it done.</p>
 
 <h2>3. Connect the drive</h2>
+<p>With a version of TuxKit earlier than 1.3.3, do not connect an ext3 disk: read the <a href="support.html#ext-notice">notice</a> first. With any version, eject the disk on Linux before you connect it to the Mac.</p>
 <p>Connect your drive, or double-click the disk image of a Linux volume. macOS
 mounts the volume by itself and it appears in the Finder. If the drive was already connected when you
 turned the modules on, unplug it and plug it back in: macOS only offers a disk to
@@ -58,10 +59,9 @@ the modules when it discovers it.</p>
 
 <h2>4. Read, write, eject</h2>
 <ul>
-  <li>On an ext3 or ext4 volume mounted read-write, create, copy, rename, edit
+  <li>On an ext4 volume mounted read-write, create, copy, rename, edit
   and delete files as on any other disk.</li>
-  <li>The TuxKit window shows whether each volume is read-write or read-only. A
-  read-only volume shows its reason: see
+  <li>The TuxKit window shows whether each volume is read-write or read-only. On macOS 26.4 or later, a read-only volume shows its reason: see
   <a href="guide-lecture-seule.html">why a volume is read-only</a>.</li>
   <li>Eject the volume in the Finder before unplugging the drive, as with any
   disk.</li>
@@ -70,21 +70,19 @@ the modules when it discovers it.</p>
 <h2>What is not opened</h2>
 <p>Encrypted volumes (LUKS, ext4 encryption), XFS, ZFS, and LVM beyond simple
 linear logical volumes on a single physical volume. TuxKit does not format,
-repair or partition disks: use <code>e2fsck</code> on Linux to check or repair a
-volume. Details on the <a href="support.html">support page</a>.</p>
+repair or partition disks. Details on the <a href="support.html">support page</a>.</p>
 
 <hr>
 
 <div id="fr" lang="fr">
 <h1>Ouvrir un disque ext4 sous macOS 15.6+</h1>
-<p class="date">Dernière mise à jour : 22 octobre 2026</p>
+<p class="date">Dernière mise à jour : 1er janvier 2027 (TuxKit 1.3.3)</p>
 
 <p>macOS n’ouvre pas de lui-même l’ext4, le format habituel des disques Linux.
 Sous macOS 15.6 ou ultérieur, une app du Mac App Store peut apporter des modules
 de système de fichiers dont macOS se sert ensuite pour monter les disques, comme
 des siens. <a href="tuxkit.html#fr">TuxKit</a>
-en est une, gratuite : elle monte ext3 et ext4 en lecture et en écriture, ext2 et
-btrfs en lecture seule.</p>
+en est une, gratuite : elle monte ext4 en lecture et en écriture, ext3 et ext2 en lecture seule, btrfs en lecture seule par défaut, avec l’écriture en option.</p>
 
 <h2>1. Installer TuxKit</h2>
 <p>Téléchargez <a href="https://apps.apple.com/app/id6749868134">TuxKit sur le Mac App Store</a>
@@ -104,6 +102,7 @@ monte par TuxKit tant qu’ils ne sont pas activés.</p>
 la dit faite.</p>
 
 <h2>3. Brancher le disque</h2>
+<p>Avec une version de TuxKit antérieure à la 1.3.3, ne branchez pas de disque ext3 : lisez d’abord l’<a href="support.html#avis-ext">avis</a>. Quelle que soit la version, éjectez le disque sous Linux avant de le brancher au Mac.</p>
 <p>Branchez votre disque, ou double-cliquez sur l’image disque d’un volume
 Linux. macOS monte le volume de lui-même, et il apparaît dans le Finder. Si le disque était déjà
 branché quand vous avez activé les modules, débranchez-le puis rebranchez-le :
@@ -111,10 +110,10 @@ macOS ne propose un disque aux modules qu’au moment où il le découvre.</p>
 
 <h2>4. Lire, écrire, éjecter</h2>
 <ul>
-  <li>Sur un volume ext3 ou ext4 monté en lecture-écriture, créez, copiez,
+  <li>Sur un volume ext4 monté en lecture-écriture, créez, copiez,
   renommez, modifiez et supprimez des fichiers comme sur n’importe quel disque.</li>
   <li>La fenêtre de TuxKit indique si chaque volume est en lecture-écriture ou en
-  lecture seule. Un volume en lecture seule affiche sa raison : voir
+  lecture seule. À partir de macOS 26.4, un volume en lecture seule affiche sa raison : voir
   <a href="guide-lecture-seule.html#fr">pourquoi un volume est en lecture seule</a>.</li>
   <li>Éjectez le volume dans le Finder avant de débrancher le disque, comme pour
   tout disque.</li>
@@ -123,8 +122,7 @@ macOS ne propose un disque aux modules qu’au moment où il le découvre.</p>
 <h2>Ce qui ne s’ouvre pas</h2>
 <p>Les volumes chiffrés (LUKS, chiffrement ext4), XFS, ZFS, et LVM au-delà des
 volumes logiques linéaires simples sur un seul volume physique. TuxKit ne
-formate, ne répare et ne partitionne pas les disques : pour vérifier ou réparer
-un volume, utilisez <code>e2fsck</code> sous Linux. Détails sur la
+formate, ne répare et ne partitionne pas les disques. Détails sur la
 <a href="support.html#fr">page d’assistance</a>.</p>
 </div>
 

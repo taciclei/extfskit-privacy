@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TuxKit for ext4 &amp; btrfs disks — Linux drives in the Finder / Disques Linux dans le Finder</title>
-<meta name="description" content="TuxKit: a free Mac App Store app that lets macOS 15.6+ mount ext4 and ext3 disks read-write, ext2 and btrfs read-only, in the Finder. No kernel extension, no administrator password, no data collected.">
+<meta name="description" content="TuxKit: a free Mac App Store app that lets macOS 15.6+ mount ext4 disks read-write, ext3 and ext2 read-only, btrfs read-only by default with optional writing, in the Finder. No kernel extension, no administrator password, no data collected.">
 <style>
   :root { color-scheme: light dark; }
   body { max-width: 42rem; margin: 3rem auto; padding: 0 1.25rem;
@@ -37,8 +37,7 @@
   <h1>TuxKit — ext4 &amp; btrfs disks in the Finder</h1>
 </div>
 <p class="lead">Connect a drive formatted on Linux and use it in the Finder. TuxKit
-mounts ext3 and ext4 <strong>read and write</strong>, ext2 and btrfs read-only.
-Free, no in-app purchase. No kernel extension, no administrator password, no data
+mounts ext4 <strong>read and write</strong>, ext3 and ext2 read-only, btrfs read-only by default with optional writing. Free, no in-app purchase. No kernel extension, no administrator password, no data
 collected.</p>
 <p><em>TuxKit was called TuxBridge Disks until version 1.0.2: same app, new name.</em></p>
 
@@ -47,34 +46,30 @@ collected.</p>
 
 <h2>What it does</h2>
 <ul>
-  <li><strong>ext3 and ext4, read and write</strong>: create, copy, rename, edit
-  and delete files and folders as on any other disk.</li>
+  <li><strong>ext4, read and write</strong>: create, copy, rename, edit and delete files and folders as on any other disk. ext3 and ext2 are read-only. With a version earlier than 1.3.3, do not connect an ext3 disk: read the <a href="support.html#ext-notice">notice</a>.</li>
   <li><strong>Your data comes first</strong>: a volume is mounted read-only,
-  instead of being written, when it has no journal (ext2), when Linux marked it
-  as having errors, or when it uses a feature the write engine does not handle.
+  instead of being written, when it has no journal (ext2), when Linux marked it as having errors or left pending deletions on it (ext4), or when it uses a feature the write engine does not handle.
   Up to and including
   version 1.3.3, an ext3 or ext4 volume with a journal left to replay does not
   mount: mount it on Linux, then eject it there.
   <a href="guide-lecture-seule.html">Why a volume is read-only</a>.</li>
-  <li><strong>btrfs, read-only</strong>, subvolumes and snapshots included.</li>
+  <li><strong>btrfs: read</strong>, subvolumes and snapshots included. Writing is optional and off by default. Before you turn it on, read the <a href="support.html#btrfs-notice">btrfs notice and limits on the support page</a>.</li>
   <li><strong>LVM</strong>: simple (linear) logical volumes held by a single
   physical volume, one per physical volume.</li>
   <li>Works with external drives and with the disk image of a Linux volume:
   macOS mounts it by itself when you connect the drive or double-click the
   image.</li>
   <li>An app window lists the partitions connected to your Mac, shows which ones
-  TuxKit serves, and whether each volume is mounted read-write or read-only —
-  with the reason.</li>
+  TuxKit serves, and whether each volume is mounted read-write or read-only — with the reason, on macOS 26.4 or later.</li>
 </ul>
 
 <h2>What it does not do</h2>
 <ul>
-  <li>It does not format, repair or partition disks. To check or repair a volume,
-  use <code>e2fsck</code> on Linux.</li>
+  <li>It does not format, repair or partition disks.</li>
   <li>No RAID, thin, cache or snapshot LVM logical volumes, no logical volume
   spread over several physical volumes.</li>
   <li>No encrypted volumes (LUKS, ext4 encryption), no XFS, no ZFS.</li>
-  <li>No btrfs writing in this version.</li>
+  <li>No btrfs writing unless you turn it on in TuxKit Settings.</li>
 </ul>
 
 <h2 id="setup">One-time setup</h2>
@@ -99,7 +94,7 @@ changed since; check each publisher’s page.</p>
 <div class="tableau">
 <table>
   <tr><th>Tool</th><th>Price</th><th>ext4 writing</th><th>btrfs</th><th>LVM</th><th>How / requirements</th></tr>
-  <tr><td><strong>TuxKit</strong></td><td>Free, no in-app purchase</td><td>Yes</td><td>Read-only</td><td>Simple linear volumes</td><td>File system module, native volume in the Finder, macOS 15.6+</td></tr>
+  <tr><td><strong>TuxKit</strong></td><td>Free, no in-app purchase</td><td>Yes</td><td>Read, optional writing (off by default)</td><td>Simple linear volumes</td><td>File system module, native volume in the Finder, macOS 15.6+</td></tr>
   <tr><td>ExtendFS</td><td>$14.99 on the Mac App Store; free build on GitHub</td><td>No (read-only)</td><td>No</td><td>No</td><td>File system module, macOS 15.6+</td></tr>
   <tr><td>Ext4 Explorer</td><td>$2.99 + $3.99 in-app purchase for writing</td><td>Yes (in-app purchase)</td><td>Not stated</td><td>Not stated</td><td>File system module, macOS 26.4+</td></tr>
   <tr><td>xlinuxfs</td><td>$2.99</td><td>Yes (per the publisher)</td><td>Read-write (per the publisher)</td><td>Not stated</td><td>File system module with LKL, macOS 15.4+</td></tr>
@@ -109,7 +104,7 @@ changed since; check each publisher’s page.</p>
 </table>
 </div>
 <p class="note">Where another tool does more than TuxKit — LUKS in Luksmith,
-btrfs writing and more LVM layouts in anylinuxfs — the table says so.</p>
+ZFS and more LVM layouts in anylinuxfs — the table says so.</p>
 
 <h2>Frequently asked questions</h2>
 <h3>Is it really free?</h3>
@@ -126,8 +121,7 @@ disk. See <a href="guide-lecture-seule.html">why a volume is read-only</a>.</p>
 then unplug and replug the disk. More in the <a href="support.html">support
 page</a>.</p>
 <h3>Can it format, repair or partition a disk?</h3>
-<p>No. Use Linux tools (<code>mkfs.ext4</code>, <code>e2fsck</code>,
-<code>parted</code>).</p>
+<p>No. It does not format, repair or partition disks.</p>
 <h3>Does it send my data anywhere?</h3>
 <p>No. Neither the app nor its modules has network access. See the
 <a href="index.html">privacy policy</a>.</p>
@@ -141,12 +135,12 @@ page</a>.</p>
 <h2 id="press">Press kit</h2>
 <table>
   <tr><th>Name</th><td>TuxKit (TuxBridge Disks, TuxBridge in French, until version 1.0.2)</td></tr>
-  <tr><th>What</th><td>File system modules that let macOS mount Linux disks in the Finder: ext3 and ext4 read-write, ext2 and btrfs read-only, simple linear LVM volumes</td></tr>
+  <tr><th>What</th><td>File system modules that let macOS mount Linux disks in the Finder: ext4 read-write, ext3 and ext2 read-only, btrfs read-only by default with optional writing, simple linear LVM volumes</td></tr>
   <tr><th>Price</th><td>Free, no in-app purchase</td></tr>
   <tr><th>Category</th><td>Utilities</td></tr>
   <tr><th>Requires</th><td>macOS 15.6 or later</td></tr>
   <tr><th>Privacy</th><td>No account, no network access, no data collected; sandboxed app; no kernel extension, no administrator password</td></tr>
-  <tr><th>Safety</th><td>Mounts read-only, rather than write, when writing could damage the volume; ext3/ext4 writing checked against <code>e2fsck</code> and the Linux kernel</td></tr>
+  <tr><th>Safety</th><td>Mounts read-only, rather than write, when writing could damage the volume; ext4 writing checked against <code>e2fsck</code> and the Linux kernel</td></tr>
   <tr><th>Developer</th><td>Taciclei Souza Hortencio, independent developer</td></tr>
   <tr><th>Link</th><td><a href="https://apps.apple.com/app/id6749868134">TuxKit on the Mac App Store</a></td></tr>
   <tr><th>Icon</th><td><a href="tuxkit-icon-512.png">PNG, 512 × 512</a></td></tr>
@@ -158,8 +152,7 @@ page</a>.</p>
 <div id="fr" lang="fr">
 <h1>TuxKit — disques ext4 et btrfs dans le Finder</h1>
 <p class="lead">Branchez un disque formaté sous Linux et servez-vous-en dans le
-Finder. TuxKit monte ext3 et ext4 en <strong>lecture et en écriture</strong>,
-ext2 et btrfs en lecture seule. Gratuit, sans achat intégré. Sans extension
+Finder. TuxKit monte ext4 en <strong>lecture et en écriture</strong>, ext3 et ext2 en lecture seule, btrfs en lecture seule par défaut, avec l’écriture en option. Gratuit, sans achat intégré. Sans extension
 noyau, sans mot de passe administrateur, aucune donnée collectée.</p>
 <p><em>TuxKit s’appelait TuxBridge jusqu’à la version 1.0.2 : même app, nouveau nom.</em></p>
 
@@ -168,33 +161,28 @@ noyau, sans mot de passe administrateur, aucune donnée collectée.</p>
 
 <h2>Ce qu’il fait</h2>
 <ul>
-  <li><strong>ext3 et ext4 en lecture et en écriture</strong> : créez, copiez,
-  renommez, modifiez et supprimez fichiers et dossiers comme sur n’importe quel
-  disque.</li>
+  <li><strong>ext4 en lecture et en écriture</strong> : créez, copiez, renommez, modifiez et supprimez fichiers et dossiers comme sur n’importe quel disque. ext3 et ext2 en lecture seule. Avec une version antérieure à la 1.3.3, ne branchez pas de disque ext3 : lisez l’<a href="support.html#avis-ext">avis</a>.</li>
   <li><strong>Vos données d’abord</strong> : un volume est monté en lecture
-  seule, plutôt qu’écrit, s’il n’a pas de journal (ext2), si Linux l’a marqué en
-  erreur, ou s’il utilise une fonction que le moteur d’écriture ne gère pas. Jusqu’à la version 1.3.3
+  seule, plutôt qu’écrit, s’il n’a pas de journal (ext2), si Linux l’a marqué en erreur ou y a laissé des suppressions en attente (ext4), ou s’il utilise une fonction que le moteur d’écriture ne gère pas. Jusqu’à la version 1.3.3
   comprise, un ext3 ou ext4 au journal à rejouer ne se monte pas : montez-le puis
   éjectez-le sous Linux.
   <a href="guide-lecture-seule.html">Pourquoi un volume est en lecture seule</a>.</li>
-  <li><strong>btrfs en lecture seule</strong>, sous-volumes et instantanés compris.</li>
+  <li><strong>btrfs en lecture</strong>, sous-volumes et instantanés compris. L’écriture est en option et coupée par défaut. Avant de l’activer, lisez les <a href="support.html#avis-btrfs">limites et l’avis btrfs de la page d’assistance</a>.</li>
   <li><strong>LVM</strong> : volumes logiques simples (linéaires), tenus par un
   seul volume physique, un par volume physique.</li>
   <li>Disques externes et image disque d’un volume Linux : macOS la monte de
   lui-même quand vous branchez le disque ou double-cliquez sur l’image.</li>
   <li>Une fenêtre liste les partitions branchées sur votre Mac, indique celles
-  que sert TuxKit, et si chaque volume est monté en lecture-écriture ou en
-  lecture seule — avec la raison.</li>
+  que sert TuxKit, et si chaque volume est monté en lecture-écriture ou en lecture seule — avec la raison, à partir de macOS 26.4.</li>
 </ul>
 
 <h2>Ce qu’il ne fait pas</h2>
 <ul>
-  <li>Il ne formate, ne répare et ne partitionne pas les disques. Pour vérifier
-  ou réparer un volume, utilisez <code>e2fsck</code> sous Linux.</li>
+  <li>Il ne formate, ne répare et ne partitionne pas les disques.</li>
   <li>Ni volumes logiques LVM RAID, thin, cache ou instantanés, ni volume logique
   réparti sur plusieurs volumes physiques.</li>
   <li>Ni volumes chiffrés (LUKS, chiffrement ext4), ni XFS, ni ZFS.</li>
-  <li>Pas d’écriture btrfs dans cette version.</li>
+  <li>Pas d’écriture btrfs sans l’activer dans les Réglages de TuxKit.</li>
 </ul>
 
 <h2 id="activation">Activation, une seule fois</h2>
@@ -219,7 +207,7 @@ ont pu changer depuis ; vérifiez la page de chaque éditeur.</p>
 <div class="tableau">
 <table>
   <tr><th>Outil</th><th>Prix</th><th>Écriture ext4</th><th>btrfs</th><th>LVM</th><th>Fonctionnement / prérequis</th></tr>
-  <tr><td><strong>TuxKit</strong></td><td>Gratuit, sans achat intégré</td><td>Oui</td><td>Lecture seule</td><td>Volumes linéaires simples</td><td>Module de système de fichiers, volume natif dans le Finder, macOS 15.6+</td></tr>
+  <tr><td><strong>TuxKit</strong></td><td>Gratuit, sans achat intégré</td><td>Oui</td><td>Lecture, écriture en option (coupée par défaut)</td><td>Volumes linéaires simples</td><td>Module de système de fichiers, volume natif dans le Finder, macOS 15.6+</td></tr>
   <tr><td>ExtendFS</td><td>14,99 $ sur le Mac App Store ; build gratuit sur GitHub</td><td>Non (lecture seule)</td><td>Non</td><td>Non</td><td>Module de système de fichiers, macOS 15.6+</td></tr>
   <tr><td>Ext4 Explorer</td><td>2,99 $ + 3,99 $ d’achat intégré pour l’écriture</td><td>Oui (achat intégré)</td><td>Non indiqué</td><td>Non indiqué</td><td>Module de système de fichiers, macOS 26.4+</td></tr>
   <tr><td>xlinuxfs</td><td>2,99 $</td><td>Oui (selon l’éditeur)</td><td>Lecture-écriture (selon l’éditeur)</td><td>Non indiqué</td><td>Module de système de fichiers avec LKL, macOS 15.4+</td></tr>
@@ -229,7 +217,7 @@ ont pu changer depuis ; vérifiez la page de chaque éditeur.</p>
 </table>
 </div>
 <p class="note">Là où un autre outil fait plus que TuxKit — LUKS chez Luksmith,
-écriture btrfs et davantage de dispositions LVM chez anylinuxfs — le tableau le
+ZFS et davantage de dispositions LVM chez anylinuxfs — le tableau le
 dit.</p>
 
 <h2>Questions fréquentes</h2>
@@ -248,8 +236,7 @@ volume est en lecture seule</a>.</p>
 une seule fois</a>), puis débranchez et rebranchez le disque. Plus de détails
 sur la <a href="support.html#fr">page d’assistance</a>.</p>
 <h3>Peut-il formater, réparer ou partitionner un disque ?</h3>
-<p>Non. Utilisez les outils de Linux (<code>mkfs.ext4</code>,
-<code>e2fsck</code>, <code>parted</code>).</p>
+<p>Non. Il ne formate, ne répare et ne partitionne pas les disques.</p>
 <h3>Envoie-t-il mes données quelque part ?</h3>
 <p>Non. Ni l’application ni ses modules n’ont accès au réseau. Voir la
 <a href="index.html">politique de confidentialité</a>.</p>
@@ -263,12 +250,12 @@ sur la <a href="support.html#fr">page d’assistance</a>.</p>
 <h2 id="presse">Kit presse</h2>
 <table>
   <tr><th>Nom</th><td>TuxKit (TuxBridge jusqu’à la version 1.0.2)</td></tr>
-  <tr><th>Quoi</th><td>Des modules de système de fichiers qui permettent à macOS de monter les disques Linux dans le Finder : ext3 et ext4 en lecture-écriture, ext2 et btrfs en lecture seule, volumes LVM linéaires simples</td></tr>
+  <tr><th>Quoi</th><td>Des modules de système de fichiers qui permettent à macOS de monter les disques Linux dans le Finder : ext4 en lecture-écriture, ext3 et ext2 en lecture seule, btrfs en lecture seule par défaut et en écriture en option, volumes LVM linéaires simples</td></tr>
   <tr><th>Prix</th><td>Gratuit, sans achat intégré</td></tr>
   <tr><th>Catégorie</th><td>Utilitaires</td></tr>
   <tr><th>Nécessite</th><td>macOS 15.6 ou ultérieur</td></tr>
   <tr><th>Confidentialité</th><td>Aucun compte, aucun accès réseau, aucune donnée collectée ; app en bac à sable ; sans extension noyau ni mot de passe administrateur</td></tr>
-  <tr><th>Sécurité</th><td>Monte en lecture seule, plutôt que d’écrire, quand écrire pourrait abîmer le volume ; écriture ext3/ext4 vérifiée avec <code>e2fsck</code> et le noyau Linux</td></tr>
+  <tr><th>Sécurité</th><td>Monte en lecture seule, plutôt que d’écrire, quand écrire pourrait abîmer le volume ; écriture ext4 vérifiée avec <code>e2fsck</code> et le noyau Linux</td></tr>
   <tr><th>Développeur</th><td>Taciclei Souza Hortencio, développeur indépendant</td></tr>
   <tr><th>Lien</th><td><a href="https://apps.apple.com/app/id6749868134">TuxKit sur le Mac App Store</a></td></tr>
   <tr><th>Icône</th><td><a href="tuxkit-icon-512.png">PNG, 512 × 512</a></td></tr>

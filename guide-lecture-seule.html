@@ -25,12 +25,11 @@
 <nav><a href="tuxkit.html">TuxKit</a> · <a href="#fr">Français plus bas</a> · <a href="support.html">Support</a></nav>
 
 <h1>Why is my volume read-only?</h1>
-<p class="date">Last updated: 22 October 2026</p>
+<p class="date">Last updated: 1 January 2027 (TuxKit 1.3.3)</p>
 
 <p><a href="tuxkit.html">TuxKit</a> mounts a volume read-only, rather than write
 to it, when writing could damage it. Your files stay readable and can be copied
-to your Mac. The TuxKit window shows, for each read-only volume, the reason
-below — word for word.</p>
+to your Mac. On macOS 26.4 or later, the TuxKit window shows, for each read-only volume, the reason below — word for word.</p>
 
 <h2>ext4, ext3, ext2</h2>
 <table>
@@ -38,21 +37,21 @@ below — word for word.</p>
   <tr><td>“Volume without a journal (ext2, or ext3/ext4 formatted without one): TuxKit only writes to journaled volumes.”</td>
       <td>Expected for ext2. The volume stays read-only in TuxKit.</td></tr>
   <tr><td>“The volume is marked as having errors: run e2fsck under Linux before writing to it.”</td>
-      <td>Linux recorded an error on this volume. Only <code>e2fsck</code>, under Linux, clears that mark.</td></tr>
+      <td>Linux recorded an error on this volume. TuxKit opens it read-only: copy your important files to your Mac. If this disk has already been connected to the Mac with TuxKit 1.3.2 or earlier, read the <a href="support.html#ext-notice">notice</a>.</td></tr>
   <tr><td>“The volume uses ext4 features that TuxKit cannot write yet; reading is safe.” followed by “Features involved: …”</td>
-      <td>The volume was formatted with an option the write engine does not handle yet (for example <code>fast_commit</code>, <code>bigalloc</code>, <code>quota</code>, <code>project</code> or <code>verity</code>). The app names the features involved. A volume made by a default <code>mkfs.ext4</code> is not concerned: <code>metadata_csum</code>, <code>csum_seed</code> and <code>orphan_file</code> are written.</td></tr>
+      <td>The volume was formatted with an option the write engine does not handle yet (for example <code>fast_commit</code>, <code>bigalloc</code>, <code>quota</code>, <code>project</code> or <code>verity</code>). The app names the features involved. A volume made by a default <code>mkfs.ext4</code> is not concerned: <code>metadata_csum</code>, <code>csum_seed</code> and <code>orphan_file</code> are written. From version 1.3.3, this is also the reason shown for an ext3 disk: TuxKit opens it read-only, without naming a feature.</td></tr>
   <tr><td>“This volume uses a journal layout that TuxKit cannot write yet.”</td>
       <td>Reading works; writing waits for a later version.</td></tr>
   <tr><td>“The journal holds operations to replay: unmount the volume cleanly under Linux, or run e2fsck.”</td>
-      <td>The disk was removed from Linux without being unmounted. Up to and including version 1.3.3, TuxKit cannot finish this replay. Mount and unmount it once under Linux, or run <code>e2fsck</code>.</td></tr>
+      <td>The disk was removed from Linux without being unmounted. Up to and including version 1.3.3, TuxKit cannot finish this replay. Mount and unmount it once under Linux. If this disk has already been connected to the Mac with TuxKit 1.3.2 or earlier, read the <a href="support.html#ext-notice">notice</a>.</td></tr>
   <tr><td>“The journal still points to pending transactions: unmount the volume cleanly under Linux.”</td>
       <td>Same cause: unmount it cleanly under Linux.</td></tr>
   <tr><td>“The volume's journal is missing or unreadable.”</td>
-      <td>Check the volume with <code>e2fsck</code> under Linux.</td></tr>
+      <td>Copy your files to your Mac.</td></tr>
   <tr><td>“The volume's write status could not be read.”</td>
       <td>TuxKit could not confirm writing is safe, so it does not write.</td></tr>
   <tr><td>“Deleted but still-open files (orphans) could not be cleaned up; the volume stays readable.”</td>
-      <td>Run <code>e2fsck</code> under Linux to clean them up.</td></tr>
+      <td>Linux left pending deletions on this ext4 volume, for example because the disk was removed without ejecting. From version 1.3.3, TuxKit opens it read-only, unless its journal still has to be replayed: then it does not open. If it opens, copy your files to your Mac. If this disk has already been connected to the Mac with TuxKit 1.3.2 or earlier, read the <a href="support.html#ext-notice">notice</a>.</td></tr>
 </table>
 <p>When a journal must be replayed and the replay fails, the volume is not mounted
 at all, read-only included — as on Linux — and the app says: “The volume's journal
@@ -62,8 +61,8 @@ mounted. Unmount it cleanly under Linux, or run e2fsck.”</p>
 <h2>btrfs</h2>
 <table>
   <tr><th>What TuxKit says</th><th>What it means, what to do</th></tr>
-  <tr><td>“This version mounts btrfs read-only.”</td>
-      <td>Always the case for btrfs in this version.</td></tr>
+  <tr><td>“Writing to btrfs volumes is turned off in TuxKit Settings.”</td>
+      <td>The default. Writing is optional: before you turn it on, read the <a href="support.html#btrfs-notice">btrfs notice</a>.</td></tr>
   <tr><td>“Linux did not unmount this volume: its latest writes are in a log that only Linux can replay. Mount it once under Linux to see them here.”</td>
       <td>What you see is the volume as it was before those last writes.</td></tr>
 </table>
@@ -92,12 +91,11 @@ mounted. Unmount it cleanly under Linux, or run e2fsck.”</p>
 
 <div id="fr" lang="fr">
 <h1>Pourquoi mon volume est-il en lecture seule ?</h1>
-<p class="date">Dernière mise à jour : 22 octobre 2026</p>
+<p class="date">Dernière mise à jour : 1er janvier 2027 (TuxKit 1.3.3)</p>
 
 <p><a href="tuxkit.html#fr">TuxKit</a> monte un volume en lecture seule, plutôt
 que d’y écrire, quand écrire pourrait l’abîmer. Vos fichiers restent lisibles et
-peuvent être copiés sur votre Mac. La fenêtre de TuxKit affiche, pour chaque
-volume en lecture seule, la raison ci-dessous — mot pour mot.</p>
+peuvent être copiés sur votre Mac. À partir de macOS 26.4, la fenêtre de TuxKit affiche, pour chaque volume en lecture seule, la raison ci-dessous — mot pour mot.</p>
 
 <h2>ext4, ext3, ext2</h2>
 <table>
@@ -105,21 +103,21 @@ volume en lecture seule, la raison ci-dessous — mot pour mot.</p>
   <tr><td>« Volume sans journal (ext2, ou ext3/ext4 formaté sans journal) : TuxKit n'écrit que sur un volume journalisé. »</td>
       <td>Normal pour un ext2. Le volume reste en lecture seule dans TuxKit.</td></tr>
   <tr><td>« Le volume est marqué comme contenant des erreurs : lancez e2fsck sous Linux avant d'écrire. »</td>
-      <td>Linux a consigné une erreur sur ce volume. Seul <code>e2fsck</code>, sous Linux, efface cette marque.</td></tr>
+      <td>Linux a consigné une erreur sur ce volume. TuxKit l’ouvre en lecture seule : copiez vos fichiers importants sur le Mac. Si ce disque a déjà été branché au Mac avec TuxKit 1.3.2 ou une version plus ancienne, lisez l’<a href="support.html#avis-ext">avis</a>.</td></tr>
   <tr><td>« Le volume utilise des fonctions ext4 que l'écriture de TuxKit ne gère pas ; la lecture, elle, est sûre. » suivi de « Fonctions concernées : … »</td>
-      <td>Le volume a été formaté avec une option que le moteur d’écriture ne gère pas encore (par exemple <code>fast_commit</code>, <code>bigalloc</code>, <code>quota</code>, <code>project</code> ou <code>verity</code>). L’app nomme les fonctions concernées. Un volume créé par <code>mkfs.ext4</code> avec ses options par défaut n’est pas concerné : <code>metadata_csum</code>, <code>csum_seed</code> et <code>orphan_file</code> sont écrits.</td></tr>
+      <td>Le volume a été formaté avec une option que le moteur d’écriture ne gère pas encore (par exemple <code>fast_commit</code>, <code>bigalloc</code>, <code>quota</code>, <code>project</code> ou <code>verity</code>). L’app nomme les fonctions concernées. Un volume créé par <code>mkfs.ext4</code> avec ses options par défaut n’est pas concerné : <code>metadata_csum</code>, <code>csum_seed</code> et <code>orphan_file</code> sont écrits. À partir de la version 1.3.3, c’est aussi la raison affichée pour un disque ext3 : TuxKit l’ouvre en lecture seule, sans nommer de fonction.</td></tr>
   <tr><td>« Ce volume utilise une forme de journal que l'écriture de TuxKit ne gère pas encore. »</td>
       <td>La lecture fonctionne ; l’écriture attend une prochaine version.</td></tr>
   <tr><td>« Le journal contient des opérations à rejouer : démontez proprement le volume sous Linux, ou lancez e2fsck. »</td>
-      <td>Le disque a été retiré de Linux sans être démonté. Jusqu’à la version 1.3.3 comprise, TuxKit ne sait pas terminer cette reprise. Montez-le et démontez-le une fois sous Linux, ou lancez <code>e2fsck</code>.</td></tr>
+      <td>Le disque a été retiré de Linux sans être démonté. Jusqu’à la version 1.3.3 comprise, TuxKit ne sait pas terminer cette reprise. Montez-le et démontez-le une fois sous Linux. Si ce disque a déjà été branché au Mac avec TuxKit 1.3.2 ou une version plus ancienne, lisez l’<a href="support.html#avis-ext">avis</a>.</td></tr>
   <tr><td>« Le journal pointe encore vers des transactions en attente : démontez proprement le volume sous Linux. »</td>
       <td>Même cause : démontez-le proprement sous Linux.</td></tr>
   <tr><td>« Le journal du volume est absent ou illisible. »</td>
-      <td>Vérifiez le volume avec <code>e2fsck</code> sous Linux.</td></tr>
+      <td>Copiez vos fichiers sur le Mac.</td></tr>
   <tr><td>« L'état d'écriture du volume n'a pas pu être lu. »</td>
       <td>TuxKit n’a pas pu confirmer qu’écrire est sûr ; il n’écrit donc pas.</td></tr>
   <tr><td>« Des fichiers supprimés mais encore ouverts (orphelins) n'ont pas pu être nettoyés ; le volume reste lisible. »</td>
-      <td>Lancez <code>e2fsck</code> sous Linux pour les nettoyer.</td></tr>
+      <td>Linux a laissé des suppressions en attente sur ce volume ext4, par exemple parce que le disque a été retiré sans éjection. À partir de la version 1.3.3, TuxKit l’ouvre en lecture seule, sauf si son journal est encore à rejouer : il ne s’ouvre alors pas. S’il s’ouvre, copiez vos fichiers sur le Mac. Si ce disque a déjà été branché au Mac avec TuxKit 1.3.2 ou une version plus ancienne, lisez l’<a href="support.html#avis-ext">avis</a>.</td></tr>
 </table>
 <p>Quand un journal doit être rejoué et que la reprise échoue, le volume n’est pas
 monté du tout, pas même en lecture seule — comme sous Linux —, et l’app dit :
@@ -130,8 +128,8 @@ e2fsck. »</p>
 <h2>btrfs</h2>
 <table>
   <tr><th>Ce que dit TuxKit</th><th>Ce que cela veut dire, que faire</th></tr>
-  <tr><td>« Cette version monte btrfs en lecture seule. »</td>
-      <td>Toujours le cas pour btrfs dans cette version.</td></tr>
+  <tr><td>« L’écriture sur les volumes btrfs est désactivée dans les Réglages de TuxKit. »</td>
+      <td>Le cas par défaut. L’écriture est en option : avant de l’activer, lisez l’<a href="support.html#avis-btrfs">avis btrfs</a>.</td></tr>
   <tr><td>« Linux n’a pas démonté ce volume : ses dernières écritures sont dans un journal que seul Linux sait rejouer. Montez-le une fois sous Linux pour les retrouver ici. »</td>
       <td>Ce que vous voyez est le volume tel qu’il était avant ces dernières écritures.</td></tr>
 </table>
