@@ -21,7 +21,7 @@
 <nav><a href="tuxkit.html">TuxKit (ext4, btrfs)</a> · <a href="#en">English below</a> · <a href="support.html">Assistance / Support</a></nav>
 
 <h1>TuxKit — Politique de confidentialité</h1>
-<p class="date">Dernière mise à jour : 22 octobre 2026</p>
+<p class="date">Dernière mise à jour : 2 janvier 2027</p>
 
 <h2>En bref</h2>
 <p>TuxKit ne collecte aucune donnée. Ni l’application ni ses extensions ne se
@@ -38,20 +38,24 @@ ext3, ext4, btrfs).</p>
   vous utilisez — les ouvrez, les enregistrez, les copiez ou les supprimez.
   Elles ne lisent un disque que parce que macOS le leur confie quand vous le
   branchez ou ouvrez une image disque. Aucun contenu n’est copié ailleurs,
-  analysé ou transmis.</li>
+  analysé ou transmis ; seul le nom du système Linux est noté sur votre Mac
+  (voir « La note de montage »).</li>
   <li><strong>La liste des disques.</strong> L’application lit le registre
   IOKit de macOS, DiskArbitration et la table des montages pour afficher les
   partitions présentes et leur état (monté ou non, en lecture seule ou en
   lecture-écriture). Ces informations sont affichées, puis oubliées.</li>
   <li><strong>La note de montage.</strong> Quand une extension monte un
-  volume, elle écrit une courte note dans un dossier partagé avec l’application
+  volume, ou refuse de le monter, elle écrit une courte note dans un dossier partagé avec l’application
   (le conteneur de son groupe d’applications, sur votre Mac), afin que
   l’application puisse vous expliquer le mode choisi. Cette note contient
   <strong>le nom et l’identifiant (UUID) du volume</strong>, son format, le nom
   que macOS donne au disque (par exemple <code>disk6s1</code>), <strong>le mode
-  de montage</strong> (lecture-écriture ou lecture seule) <strong>et la raison
-  d’une lecture seule</strong>, l’extension qui a monté le volume, et la date. Elle ne contient
-  <strong>aucun fichier</strong>, ni nom de fichier, ni contenu. Seules les 32
+  de montage</strong> (lecture-écriture, lecture seule ou refus) <strong>et sa
+  raison</strong>, avec un détail technique et les fonctions ext4 en cause,
+  <strong>le nom du système Linux</strong> installé sur le disque, s’il y en a un,
+  et, pour btrfs, <strong>les noms et les chemins de ses sous-volumes</strong> (des
+  dossiers dans le Finder), l’extension concernée, et la date. Elle ne contient
+  <strong>aucun de vos fichiers</strong>, ni leur nom, ni leur contenu. Seules les 32
   notes les plus récentes sont gardées. Elle <strong>ne quitte jamais votre
   Mac</strong> : ni l’application ni ses extensions n’ont accès au réseau.</li>
 </ul>
@@ -88,7 +92,7 @@ date.</p>
 
 <h1 id="en" lang="en">TuxKit — Privacy Policy</h1>
 <div lang="en">
-<p class="date">Last updated: 22 October 2026</p>
+<p class="date">Last updated: 2 January 2027</p>
 
 <h2>In short</h2>
 <p>TuxKit collects no data. Neither the app nor its extensions connects to
@@ -103,19 +107,23 @@ on Linux (ext2, ext3, ext4, btrfs).</p>
   YOUR disks, on your Mac, when you — or an app you use — open, save, copy or
   delete them. They only read a disk because macOS hands it to them when you
   connect it or open a disk image. No content is copied elsewhere, analysed or
-  transmitted.</li>
+  transmitted; only the name of the Linux system is noted on your Mac (see “The
+  mount record”).</li>
   <li><strong>The list of disks.</strong> The app reads macOS’s IOKit registry,
   DiskArbitration and the mount table to show the partitions present and their
   state (mounted or not, read-only or read-write). This information is
   displayed, then discarded.</li>
-  <li><strong>The mount record.</strong> When an extension mounts a volume, it
+  <li><strong>The mount record.</strong> When an extension mounts a volume, or refuses to, it
   writes a short record in a folder shared with the app (its app group
   container, on your Mac), so that the app can explain the mode it chose. This
   record contains <strong>the volume’s name and identifier (UUID)</strong>, its
   format, the name macOS gives the disk (for example <code>disk6s1</code>),
-  <strong>the mount mode</strong> (read-write or read-only) <strong>and the
-  reason for a read-only mount</strong>, which extension mounted it, and the date. It contains
-  <strong>no file</strong>, no file name and no content. Only the 32 most recent
+  <strong>the mount mode</strong> (read-write, read-only or refused) <strong>and
+  its reason</strong>, with a technical detail and the ext4 features involved,
+  <strong>the name of the Linux system</strong> installed on the disk, if any, and,
+  for btrfs, <strong>the names and paths of its subvolumes</strong> (folders in the
+  Finder), which extension was involved, and the date. It contains
+  <strong>none of your files</strong>, nor their names, nor their contents. Only the 32 most recent
   records are kept. It <strong>never leaves your Mac</strong>: neither the app
   nor its extensions has network access.</li>
 </ul>
